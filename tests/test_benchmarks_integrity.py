@@ -28,6 +28,11 @@ class BenchmarkIntegrityTests(unittest.TestCase):
             subprocess.run(["bash", "-n", str(path)], check=True)
         install_txt = (ROOT / "vectordbbench" / "install_server_node.sh").read_text(encoding="utf-8")
         self.assertIn("Authorization: Bearer", install_txt)
+        self.assertIn("--proto '=https' --tlsv1.2", install_txt)
+        self.assertIn("sudo install -m 0600 /dev/null", install_txt)
+        self.assertNotIn("StrictHostKeyChecking=no", (ROOT / "es-opensearch-10m" / "bench_es_vs_massengine_10m.py").read_text(encoding="utf-8"))
+        for coh_sh in ("run_cohere_10m.sh", "run_cohere_1m_8core.sh"):
+            self.assertIn("VDBBENCH_REF", (ROOT / "vectordbbench" / coh_sh).read_text(encoding="utf-8"))
 
     def test_eval_and_multimodal_python_syntax(self) -> None:
         py_files = list((ROOT / "eval-8core").glob("*.py")) + list((ROOT / "multimodal-image").glob("*.py"))
@@ -178,6 +183,7 @@ class BenchmarkIntegrityTests(unittest.TestCase):
                 )
                 rep = json.loads(Path(out_path).read_text(encoding="utf-8"))
                 self.assertEqual(rep["vectors"], 120)
+                self.assertIn("serial_server_took", rep["search_unfiltered"])
                 self.assertGreaterEqual(rep["search_unfiltered"]["recall_at_10"], 0.99)
                 self.assertGreaterEqual(rep["search_filtered_1pct"]["recall_at_10"], 0.99)
                 self.assertGreater(searches_while_drained, 0)
@@ -318,6 +324,16 @@ class BenchmarkIntegrityTests(unittest.TestCase):
             self.assertNotIn("tenant", q_default)
             q_override = inst._build_query_dict([0.1, 0.2], 10, mod.PayloadProfile.IDS_ONLY, tenant="tenant-a")
             self.assertEqual(q_override["tenant"], "tenant-a")
+
+            # 4. Negative NumGE clamps to 0 and truncated MESR payload raises RuntimeError
+            filt_neg = Filter()
+            filt_neg.type = FilterOp.NumGE
+            filt_neg.int_value = -50
+            inst.prepare_filter(filt_neg)
+            self.assertEqual(inst._filter_min_doc_id, 0)
+            bad_mesr = mod._MESR_HEADER_STRUCT.pack(b"MESR", 0, 0, 5, 0)
+            with self.assertRaises(RuntimeError):
+                inst._unpack_mesr_ids(bad_mesr, 0, len(bad_mesr))
         finally:
             for name, prev in saved.items():
                 if prev is None:

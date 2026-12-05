@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 import concurrent.futures
+import http.client
 import json
 import math
 import os
@@ -21,8 +22,7 @@ import statistics
 import sys
 import threading
 import time
-import urllib.error
-import urllib.request
+import urllib.parse
 from typing import Any
 
 try:
@@ -38,6 +38,27 @@ class HttpError(RuntimeError):
         self.body = body
 
 
+_THREAD_LOCAL = threading.local()
+
+
+def _get_conn(parsed: urllib.parse.SplitResult, timeout: float) -> http.client.HTTPConnection:
+    conns: dict[tuple[str, str, int | None], http.client.HTTPConnection] = getattr(_THREAD_LOCAL, "conns", None)  # type: ignore[assignment]
+    if conns is None:
+        conns = {}
+        _THREAD_LOCAL.conns = conns
+    key = (parsed.scheme, parsed.hostname or "", parsed.port)
+    conn = conns.get(key)
+    if conn is None or conn.sock is None:
+        if parsed.scheme == "https":
+            conn = http.client.HTTPSConnection(parsed.hostname or "", parsed.port, timeout=timeout)
+        else:
+            conn = http.client.HTTPConnection(parsed.hostname or "", parsed.port, timeout=timeout)
+        conns[key] = conn
+    else:
+        conn.timeout = timeout
+    return conn
+
+
 def api_json(
     base_url: str,
     api_key: str,
@@ -46,22 +67,37 @@ def api_json(
     payload: Any = None,
     timeout: float = 120.0,
 ) -> Any:
-    url = f"{base_url.rstrip('/')}{path}"
-    headers = {"Authorization": f"Bearer {api_key}"}
+    parsed = urllib.parse.urlsplit(base_url.rstrip("/"))
+    full_path = f"{parsed.path.rstrip('/')}{path}"
+    headers = {"Authorization": f"Bearer {api_key}", "Connection": "keep-alive"}
     data: bytes | None = None
     if payload is not None:
         headers["Content-Type"] = "application/json"
         data = json.dumps(payload, separators=(",", ":")).encode("utf-8")
-    req = urllib.request.Request(url, data=data, headers=headers, method=method)
-    try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
+    for attempt in range(2):
+        conn = _get_conn(parsed, timeout)
+        try:
+            conn.request(method, full_path, body=data, headers=headers)
+            resp = conn.getresponse()
             raw = resp.read()
+            if resp.will_close:
+                conn.close()
+            if resp.status < 200 or resp.status >= 300:
+                raise HttpError(resp.status, raw.decode("utf-8", errors="replace"))
             if not raw:
                 return {}
             return json.loads(raw.decode("utf-8"))
-    except urllib.error.HTTPError as exc:
-        err_body = exc.read().decode("utf-8", errors="replace")
-        raise HttpError(exc.code, err_body) from exc
+        except (http.client.HTTPException, OSError, TimeoutError):
+            try:
+                conn.close()
+            except Exception:
+                pass
+            conns = getattr(_THREAD_LOCAL, "conns", None)
+            if isinstance(conns, dict):
+                conns.pop((parsed.scheme, parsed.hostname or "", parsed.port), None)
+            if attempt == 0:
+                continue
+            raise
 
 
 def generate_dataset(
@@ -215,14 +251,17 @@ def run_search_phase(
     for qi in range(min(20, len(queries))):
         api_json(base_url, api_key, "POST", "/v1/search", _build_req(queries[qi]))
 
-    # Serial latency + Recall@10 verification
-    serial_ms: list[float] = []
+    # Serial latency + Recall@10 verification (client RTT & server took_ms tracked separately)
+    serial_client_ms: list[float] = []
+    serial_server_ms: list[float] = []
     recalls: list[float] = []
     for qi, qvec in enumerate(queries):
         t0 = time.perf_counter()
         resp = api_json(base_url, api_key, "POST", "/v1/search", _build_req(qvec))
         elapsed = (time.perf_counter() - t0) * 1000.0
-        serial_ms.append(float(resp.get("took_ms", elapsed)) if resp.get("took_ms") is not None else elapsed)
+        serial_client_ms.append(elapsed)
+        if resp.get("took_ms") is not None:
+            serial_server_ms.append(float(resp["took_ms"]))
         if gt_top10 is not None and qi < len(gt_top10) and gt_top10[qi]:
             got = set(extract_hit_int_ids(resp.get("hits", []))[:10])
             exp = set(gt_top10[qi][:10])
@@ -273,7 +312,8 @@ def run_search_phase(
         )
 
     out: dict[str, Any] = {
-        "serial": summarize_ms(serial_ms),
+        "serial": summarize_ms(serial_client_ms),
+        "serial_server_took": summarize_ms(serial_server_ms) if serial_server_ms else summarize_ms(serial_client_ms),
         "peak_qps": peak_qps,
         "conc_sweep": sweep,
     }
@@ -444,7 +484,11 @@ def main() -> int:
                 "metadata": {
                     "env": "prod" if i % 2 == 0 else "staging",
                     "group": i % 20,
-                    "summary": f"vector benchmark record {i + 1} cluster node storage",
+                    "summary": (
+                        f"vector benchmark record {i + 1} shardcanary_tag"
+                        if i % 100 == 0
+                        else f"vector benchmark record {i + 1} generalnode"
+                    ),
                 },
             }
             for i in range(start, end)
@@ -514,7 +558,7 @@ def main() -> int:
         args.rerank_pool,
         conc_list,
         args.conc_duration,
-        query_text="storage cluster",
+        query_text="shardcanary_tag",
         hybrid_alpha=0.65,
     )
 
@@ -599,6 +643,9 @@ def main() -> int:
         )
     if args.out:
         print(f"Saved JSON report to {args.out}")
+    if args.verify_ha_drain and ha_result is not None:
+        if ha_result.get("queries_failed", 0) > 0 or not ha_result.get("cluster_healthy_after"):
+            return 1
     return 0
 
 

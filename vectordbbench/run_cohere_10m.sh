@@ -14,7 +14,8 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 WORK_DIR="${WORK_DIR:-$(pwd)/.vdbbench-work}"
 MASSENGINE_URL="${MASSENGINE_URL:-http://127.0.0.1:8080}"
 DB_LABEL="${DB_LABEL:-massengine-16c}"
-DB_VERSION="${DB_VERSION:-v0.11.19}"
+DB_VERSION="${DB_VERSION:-v0.11.20}"
+VDBBENCH_REF="${VDBBENCH_REF:-v1.0.22}"
 NUM_SHARDS="${NUM_SHARDS:-8}"
 RF="${RF:-1}"
 LOAD_CONCURRENCY="${LOAD_CONCURRENCY:-16}"
@@ -28,8 +29,8 @@ fi
 mkdir -p "${WORK_DIR}/datasets" "${WORK_DIR}/results"
 
 if [[ ! -d "${WORK_DIR}/VectorDBBench/.git" ]]; then
-  echo "=== Cloning official upstream zilliztech/VectorDBBench ==="
-  git clone --depth 1 https://github.com/zilliztech/VectorDBBench.git "${WORK_DIR}/VectorDBBench"
+  echo "=== Cloning official upstream zilliztech/VectorDBBench (${VDBBENCH_REF}) ==="
+  git clone --depth 1 --branch "${VDBBENCH_REF}" https://github.com/zilliztech/VectorDBBench.git "${WORK_DIR}/VectorDBBench"
 fi
 
 python3 "${SCRIPT_DIR}/install_massengine_plugin.py" --vdbbench-dir "${WORK_DIR}/VectorDBBench"

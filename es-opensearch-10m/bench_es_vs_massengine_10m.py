@@ -413,13 +413,12 @@ print(json.dumps({
         cmd = [
             "ssh",
             "-o",
-            "StrictHostKeyChecking=no",
-            "-o",
-            "UserKnownHostsFile=/dev/null",
+            "StrictHostKeyChecking=accept-new",
             "-o",
             "ConnectTimeout=10",
             "-i",
             ssh_key,
+            "--",
             f"ubuntu@{ssh_host}",
             f"python3 -c {shlex.quote(remote_py)}",
         ]
