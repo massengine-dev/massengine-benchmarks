@@ -49,25 +49,53 @@ case "${ROLE}" in
     ;;
 esac
 
-if [[ "${ROLE}" == "all" ]]; then
-  NODE_RPC_ADDR="${NODE_RPC_ADDR:-127.0.0.1:9410}"
-else
-  NODE_RPC_ADDR="${NODE_RPC_ADDR:-0.0.0.0:9410}"
-fi
+_reject_ctrl_ws() {
+  local name="$1" val="$2"
+  if [[ "$val" =~ [[:space:][:cntrl:]] ]]; then
+    echo "ERROR: Invalid ${name}: must not contain whitespace or control characters." >&2
+    exit 1
+  fi
+}
 
-if [[ "${ROLE}" != "node" && -z "${MASSENGINE_API_KEY:-}" ]]; then
-  echo "ERROR: Set MASSENGINE_API_KEY to a Bearer token (e.g. meadm_...) for HTTP requests." >&2
+if [[ -n "${VERSION}" ]] && ! [[ "${VERSION}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+  echo "ERROR: Invalid MASSENGINE_VERSION='${VERSION}'." >&2
   exit 1
 fi
-
-if [[ -z "${LICENSE_KEY}" ]]; then
+if [[ -z "${LICENSE_KEY}" ]] || ! [[ "${LICENSE_KEY}" =~ ^[A-Za-z0-9._-]+$ ]]; then
   cat >&2 <<EOF
-ERROR: MASSENGINE_LICENSE_KEY is required to download and run MassEngine release binaries.
+ERROR: Valid MASSENGINE_LICENSE_KEY is required to download and run MassEngine release binaries.
 Get your free key at https://massengine.com/console:
   - 1-Core Developer License ($0/mo): up to 1M vectors on 1 node
   - 8-Core 21-Day Evaluation ($0 trial): redeem code ME-EVAL-LAUNCH-21-DAYS
 EOF
   exit 1
+fi
+for _num_var in NODE_ID NODES SHARDS RF DIM MAX_CORES; do
+  if ! [[ "${!_num_var}" =~ ^[0-9]+$ ]]; then
+    echo "ERROR: ${_num_var} must be a non-negative integer." >&2
+    exit 1
+  fi
+done
+if ! [[ "${INSTALL_DIR}" =~ ^/[A-Za-z0-9._/-]+$ ]] || ! [[ "${DATA_DIR}" =~ ^/[A-Za-z0-9._/-]+$ ]]; then
+  echo "ERROR: INSTALL_DIR and DATA_DIR must be safe absolute paths without whitespace." >&2
+  exit 1
+fi
+_reject_ctrl_ws "LISTEN_ADDR" "${LISTEN_ADDR}"
+_reject_ctrl_ws "NODE_ADDRS" "${NODE_ADDRS}"
+
+if [[ "${ROLE}" == "all" ]]; then
+  NODE_RPC_ADDR="${NODE_RPC_ADDR:-127.0.0.1:9410}"
+else
+  NODE_RPC_ADDR="${NODE_RPC_ADDR:-0.0.0.0:9410}"
+fi
+_reject_ctrl_ws "NODE_RPC_ADDR" "${NODE_RPC_ADDR}"
+
+if [[ "${ROLE}" != "node" && -z "${MASSENGINE_API_KEY:-}" ]]; then
+  echo "ERROR: Set MASSENGINE_API_KEY to a Bearer token (e.g. meadm_...) for HTTP requests." >&2
+  exit 1
+fi
+if [[ -n "${MASSENGINE_API_KEY:-}" ]]; then
+  _reject_ctrl_ws "MASSENGINE_API_KEY" "${MASSENGINE_API_KEY}"
 fi
 
 if [[ "${ROLE}" == "server" && -z "${NODE_ADDRS}" ]]; then
@@ -88,9 +116,10 @@ esac
 TMP_DIR="$(mktemp -d)"
 trap 'rm -rf "${TMP_DIR}"' EXIT
 
-curl -fsSL -H "Cache-Control: no-cache" "https://massengine.com/releases/version.json" -o "${TMP_DIR}/version.json"
+curl -fsS --proto '=https' --tlsv1.2 -H "Cache-Control: no-cache" "https://massengine.com/releases/version.json" -o "${TMP_DIR}/version.json"
+LATEST_VERSION="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["latest_version"])' "${TMP_DIR}/version.json")"
 if [[ -z "${VERSION}" ]]; then
-  VERSION="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["latest_version"])' "${TMP_DIR}/version.json")"
+  VERSION="${LATEST_VERSION}"
 fi
 
 COMPONENTS=()
@@ -103,9 +132,31 @@ esac
 echo "=== Downloading MassEngine ${VERSION} (linux-${BIN_ARCH}, role=${ROLE}) & verifying SHA-256 checksums ==="
 for COMP in "${COMPONENTS[@]}"; do
   BIN_NAME="massengine-${COMP}-linux-${BIN_ARCH}"
+  RESOLVED="$(python3 - "${TMP_DIR}/version.json" "${VERSION}" "${LATEST_VERSION}" "${BIN_NAME}" <<'PY'
+import json, sys
+manifest = json.load(open(sys.argv[1]))
+ver, latest, bin_name = sys.argv[2], sys.argv[3], sys.argv[4]
+if ver == latest:
+    sha = manifest.get("checksums", {}).get(bin_name, "")
+    rel_path = f"/releases/{bin_name}"
+else:
+    sha = ""
+    rel_path = f"/releases/{ver}/{bin_name}"
+    for rel in manifest.get("releases", []):
+        if isinstance(rel, dict) and rel.get("version") == ver:
+            sha = rel.get("checksums", {}).get(bin_name, "")
+            break
+print(f"{rel_path}|{sha}")
+PY
+)"
+  REL_PATH="${RESOLVED%%|*}"
+  EXPECTED_SHA="${RESOLVED##*|}"
+  if ! [[ "${EXPECTED_SHA}" =~ ^[0-9a-fA-F]{64}$ ]]; then
+    echo "ERROR: Checksum not found for ${VERSION}/${BIN_NAME} in version.json" >&2
+    exit 1
+  fi
   printf 'header = "Authorization: Bearer %s"\n' "${LICENSE_KEY}" | \
-    curl -fsSL -H "Cache-Control: no-cache" -K - "https://massengine.com/releases/${BIN_NAME}" -o "${TMP_DIR}/${BIN_NAME}"
-  EXPECTED_SHA="$(python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); print(d["checksums"][sys.argv[2]])' "${TMP_DIR}/version.json" "${BIN_NAME}")"
+    curl -fsS --proto '=https' --tlsv1.2 -H "Cache-Control: no-cache" -K - "https://massengine.com${REL_PATH}" -o "${TMP_DIR}/${BIN_NAME}"
   echo "${EXPECTED_SHA}  ${TMP_DIR}/${BIN_NAME}" | sha256sum -c -
   sudo install -m 0755 "${TMP_DIR}/${BIN_NAME}" "${INSTALL_DIR}/massengine-${COMP}"
 done
@@ -118,20 +169,27 @@ if [[ -z "${NODE_SECRET}" ]]; then
     NODE_SECRET="$(head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \n')"
   fi
 fi
+_reject_ctrl_ws "NODE_SECRET" "${NODE_SECRET}"
+sudo install -m 0600 /dev/null /etc/massengine/node_auth.secret
 printf '%s\n' "${NODE_SECRET}" | sudo tee /etc/massengine/node_auth.secret >/dev/null
-sudo chmod 0600 /etc/massengine/node_auth.secret
 
+sudo install -m 0600 /dev/null /etc/massengine/license.key
 printf '%s\n' "${LICENSE_KEY}" | sudo tee /etc/massengine/license.key >/dev/null
-sudo chmod 0600 /etc/massengine/license.key
 
 if [[ "${ROLE}" != "node" ]]; then
+  sudo install -m 0600 /dev/null /etc/massengine/admin.token
   printf '%s\n' "${MASSENGINE_API_KEY}" | sudo tee /etc/massengine/admin.token >/dev/null
-  sudo chmod 0600 /etc/massengine/admin.token
 fi
 
 NODE_GOMEM="${NODE_GOMEM:-}"
 SRV_GOMEM="${SRV_GOMEM:-}"
 GOGC_VAL="${GOGC_VAL:-50}"
+if ! [[ "${GOGC_VAL}" =~ ^[0-9]+$ ]]; then
+  echo "ERROR: GOGC_VAL must be numeric." >&2
+  exit 1
+fi
+_reject_ctrl_ws "NODE_GOMEM" "${NODE_GOMEM}"
+_reject_ctrl_ws "SRV_GOMEM" "${SRV_GOMEM}"
 NODE_MEM_LINE=""
 SRV_MEM_LINE=""
 if [[ -n "${NODE_GOMEM}" ]]; then
@@ -210,10 +268,14 @@ sudo systemctl enable --now massengine-server
 sudo systemctl restart massengine-server
 
 PORT="${LISTEN_ADDR##*:}"
+HEALTH_HOST="${LISTEN_ADDR%:*}"
+if [[ -z "${HEALTH_HOST}" || "${HEALTH_HOST}" == "0.0.0.0" || "${HEALTH_HOST}" == "[::]" || "${HEALTH_HOST}" == "::" || "${HEALTH_HOST}" == "*" || "${HEALTH_HOST}" == "${LISTEN_ADDR}" ]]; then
+  HEALTH_HOST="127.0.0.1"
+fi
 for _ in $(seq 1 45); do
-  if curl -fsS "http://127.0.0.1:${PORT}/v1/health" >/dev/null 2>&1; then
+  if curl -fsS "http://${HEALTH_HOST}:${PORT}/v1/health" >/dev/null 2>&1; then
     echo "OK: MassEngine (${VERSION}) gateway is healthy at http://${LISTEN_ADDR} (role=${ROLE}, nodes=${NODES}, shards=${SHARDS}, rf=${RF})."
-    curl -fsS "http://127.0.0.1:${PORT}/v1/health" && echo ""
+    curl -fsS "http://${HEALTH_HOST}:${PORT}/v1/health" && echo ""
     exit 0
   fi
   sleep 1

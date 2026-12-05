@@ -101,12 +101,13 @@ class MassEngine(VectorDB):
         self._http: urllib3.PoolManager | None = None
         self._filter_min_doc_id: int | None = None
         self._filter_category: int | None = None
+        self._ensured_tenants: set[str] = {self.tenant} if self.tenant else set()
 
         http = self._new_pool()
         try:
             if drop_old:
                 self._drop_database(http)
-            self._ensure_database(http)
+            self._ensure_database(http, tenant=self.tenant)
         finally:
             http.clear()
 
@@ -134,17 +135,18 @@ class MassEngine(VectorDB):
             msg = f"{self.name} drop database failed ({resp.status}): {resp.data.decode('utf-8', 'replace')}"
             raise RuntimeError(msg)
 
-    def _ensure_database(self, http: urllib3.PoolManager) -> None:
+    def _ensure_database(self, http: urllib3.PoolManager, tenant: str | None = None) -> None:
+        eff_tenant = self.tenant if tenant is None else tenant
         body = {
             "num_shards": self.num_shards,
             "rf": self.rf,
             "mode": "distributed" if self.num_shards > 1 else "single",
             "data_type": self.data_type,
         }
-        if self.tenant:
+        if eff_tenant:
             resp = http.request(
                 "PUT",
-                f"{self.url}/v1/tenants/{self.tenant}/databases/{self.collection_name}",
+                f"{self.url}/v1/tenants/{eff_tenant}/databases/{self.collection_name}",
                 body=_json_dumps(body),
                 headers={
                     "Authorization": f"Bearer {self.api_key}",
@@ -173,6 +175,7 @@ class MassEngine(VectorDB):
     def copy_for_thread(self) -> MassEngine:
         clone = copy.copy(self)
         clone._http = None
+        clone._ensured_tenants = set(self._ensured_tenants)
         return clone
 
     @contextmanager
@@ -194,7 +197,7 @@ class MassEngine(VectorDB):
         if filters.type == FilterOp.NonFilter:
             return
         if filters.type == FilterOp.NumGE:
-            self._filter_min_doc_id = int(filters.int_value)
+            self._filter_min_doc_id = max(0, int(filters.int_value))
             return
         if filters.type == FilterOp.StrEqual:
             self._filter_category = _encode_label_category(filters.label_value)
@@ -207,10 +210,12 @@ class MassEngine(VectorDB):
         vecs_np: np.ndarray,
         ids_np: np.ndarray,
         cats_np: np.ndarray | None,
+        tenant: str | None = None,
     ) -> None:
         assert self._http is not None, "call init() before insert_embeddings()"
         count, dim = vecs_np.shape
-        tenant_bytes = self.tenant.encode("utf-8")
+        tenant_str = self.tenant if tenant is None else tenant
+        tenant_bytes = tenant_str.encode("utf-8")
         db_bytes = self.collection_name.encode("utf-8")
         flags = 1  # bit 0: integer document IDs
         parts = [
@@ -268,11 +273,33 @@ class MassEngine(VectorDB):
                     dtype="<u2",
                     count=total,
                 )
-            for start in range(0, total, _MAX_MEB1_BATCH):
-                end = min(start + _MAX_MEB1_BATCH, total)
-                sub_cats = cats_np[start:end] if cats_np is not None else None
-                self._post_meb1_chunk(vecs_np[start:end], ids_np[start:end], sub_cats)
-                inserted += end - start
+            if tenant_labels_data is not None:
+                if len(tenant_labels_data) != total:
+                    raise ValueError(f"tenant_labels_data length ({len(tenant_labels_data)}) != metadata length ({total})")
+                by_tenant: dict[str, list[int]] = {}
+                for idx, raw_lbl in enumerate(tenant_labels_data):
+                    t_name = _sanitize_identifier(str(raw_lbl))
+                    by_tenant.setdefault(t_name, []).append(idx)
+                for t_name, idxs in by_tenant.items():
+                    if t_name not in self._ensured_tenants:
+                        self._ensure_database(self._http, tenant=t_name)
+                        self._ensured_tenants.add(t_name)
+                    idx_arr = np.asarray(idxs, dtype=np.intp)
+                    t_vecs = vecs_np[idx_arr]
+                    t_ids = ids_np[idx_arr]
+                    t_cats = cats_np[idx_arr] if cats_np is not None else None
+                    n_t = len(idxs)
+                    for start in range(0, n_t, _MAX_MEB1_BATCH):
+                        end = min(start + _MAX_MEB1_BATCH, n_t)
+                        sub_cats = t_cats[start:end] if t_cats is not None else None
+                        self._post_meb1_chunk(t_vecs[start:end], t_ids[start:end], sub_cats, tenant=t_name)
+                        inserted += end - start
+            else:
+                for start in range(0, total, _MAX_MEB1_BATCH):
+                    end = min(start + _MAX_MEB1_BATCH, total)
+                    sub_cats = cats_np[start:end] if cats_np is not None else None
+                    self._post_meb1_chunk(vecs_np[start:end], ids_np[start:end], sub_cats)
+                    inserted += end - start
         except Exception as e:
             log.warning(f"{self.name} insert_embeddings error: {e}")
             return inserted, e
@@ -342,13 +369,19 @@ class MassEngine(VectorDB):
         )
         return hdr + self._tenant_bytes + self._db_bytes + vec_bytes + trailer
 
-    def _unpack_mesr_ids(self, raw: bytes | memoryview, offset: int = 0) -> list[int]:
-        magic, _, _, cnt, _ = _MESR_HEADER_STRUCT.unpack_from(raw, offset)
+    def _unpack_mesr_ids(self, raw: bytes | memoryview, offset: int = 0, frame_len: int | None = None) -> list[int]:
+        view = memoryview(raw)
+        if offset < 0 or offset + 16 > len(view):
+            raise RuntimeError(f"{self.name} truncated binary search response header ({len(view) - offset} bytes)")
+        magic, _, _, cnt, _ = _MESR_HEADER_STRUCT.unpack_from(view, offset)
         if magic != b"MESR":
             raise RuntimeError(f"{self.name} invalid binary search response magic: {magic!r}")
+        need = 16 + cnt * 8
+        if (frame_len is not None and need > frame_len) or offset + need > len(view):
+            raise RuntimeError(f"{self.name} truncated MESR payload: need {need} bytes, have {len(view) - offset}")
         if cnt == 0:
             return []
-        return np.frombuffer(raw, dtype="<u8", count=cnt, offset=offset + 16).tolist()
+        return np.frombuffer(view[offset : offset + need], dtype="<u8", count=cnt, offset=16).tolist()
 
     def search_embedding(
         self,
@@ -428,9 +461,13 @@ class MassEngine(VectorDB):
             pos = 12
             out: list[list[int]] = []
             for _ in range(num_q):
+                if pos + 4 > len(raw):
+                    raise RuntimeError(f"{self.name} truncated MESB frame length")
                 (f_len,) = _U32_STRUCT.unpack_from(raw, pos)
                 pos += 4
-                out.append(self._unpack_mesr_ids(raw, pos))
+                if f_len < 16 or pos + f_len > len(raw):
+                    raise RuntimeError(f"{self.name} invalid MESB frame length {f_len}")
+                out.append(self._unpack_mesr_ids(raw[pos : pos + f_len], 0, f_len))
                 pos += f_len
             return out
 
