@@ -311,6 +311,13 @@ class BenchmarkIntegrityTests(unittest.TestCase):
             (got_min_id,) = mod._U64_STRUCT.unpack_from(f_filt, tail_off + 2)
             self.assertEqual(got_cat, 77)
             self.assertEqual(got_min_id, 123456)
+
+            inst.collection_name = "cohere"
+            inst.tenant = ""
+            q_default = inst._build_query_dict([0.1, 0.2], 10, mod.PayloadProfile.IDS_ONLY)
+            self.assertNotIn("tenant", q_default)
+            q_override = inst._build_query_dict([0.1, 0.2], 10, mod.PayloadProfile.IDS_ONLY, tenant="tenant-a")
+            self.assertEqual(q_override["tenant"], "tenant-a")
         finally:
             for name, prev in saved.items():
                 if prev is None:

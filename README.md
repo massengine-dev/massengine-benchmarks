@@ -1,6 +1,6 @@
 # MassEngine Reproducible Benchmarks (`massengine-benchmarks`)
 
-Reproducible benchmark plugins, automated cluster installers, evaluation runners, and unmodified raw JSON telemetry for [MassEngine](https://massengine.com) (`v0.11.2`–`v0.11.9`).
+Reproducible benchmark plugins, automated cluster installers, evaluation runners, and unmodified raw JSON telemetry for [MassEngine](https://massengine.com) (`v0.11.2`–`v0.11.19`).
 
 - **5-Minute Technical Walkthrough Video (MassEngine vs. HNSW, ES 9.5, OS FAISS, Qdrant & Milvus)**: [https://www.youtube.com/watch?v=fnZiKAPpn-A](https://www.youtube.com/watch?v=fnZiKAPpn-A)
 - **8-Core 21-Day Free Evaluation & Benchmark Guide**: [https://massengine.com/docs-eval](https://massengine.com/docs-eval)

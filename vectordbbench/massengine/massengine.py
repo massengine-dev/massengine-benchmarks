@@ -298,6 +298,7 @@ class MassEngine(VectorDB):
         query: list[float],
         k: int,
         payload_profile: PayloadProfile,
+        tenant: str | None = None,
     ) -> dict:
         body: dict = {
             "database": self.collection_name,
@@ -306,8 +307,9 @@ class MassEngine(VectorDB):
             "nprobe": self.nprobe,
             "skip_meta": payload_profile == PayloadProfile.IDS_ONLY,
         }
-        if self.tenant:
-            body["tenant"] = self.tenant
+        eff_tenant = tenant or self.tenant
+        if eff_tenant:
+            body["tenant"] = eff_tenant
         if self.rerank_pool > 0:
             body["rerank_pool"] = self.rerank_pool
         if self._filter_min_doc_id is not None:
@@ -373,7 +375,7 @@ class MassEngine(VectorDB):
                 raise RuntimeError(msg)
             return self._unpack_mesr_ids(resp.data, 0)
 
-        body = self._build_query_dict(query, k, payload_profile)
+        body = self._build_query_dict(query, k, payload_profile, tenant=tenant)
         resp = self._http.request(
             "POST",
             f"{self.url}/v1/search",
@@ -432,13 +434,14 @@ class MassEngine(VectorDB):
                 pos += f_len
             return out
 
-        q_items = [self._build_query_dict(q, k, payload_profile) for q in queries]
+        q_items = [self._build_query_dict(q, k, payload_profile, tenant=tenant) for q in queries]
         batch_body: dict = {
             "database": self.collection_name,
             "queries": q_items,
         }
-        if self.tenant:
-            batch_body["tenant"] = self.tenant
+        eff_tenant = tenant or self.tenant
+        if eff_tenant:
+            batch_body["tenant"] = eff_tenant
         resp = self._http.request(
             "POST",
             f"{self.url}/v1/search/batch",
