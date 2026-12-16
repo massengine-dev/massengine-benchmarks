@@ -1,6 +1,6 @@
 # MassEngine Reproducible Benchmarks (`massengine-benchmarks`)
 
-Reproducible benchmark plugins, automated cluster installers, evaluation runners, and unmodified raw JSON telemetry for [MassEngine](https://massengine.com) (`v0.11.2`–`v0.11.19`).
+Reproducible benchmark plugins, automated cluster installers, evaluation runners, and unmodified raw JSON telemetry for [MassEngine](https://massengine.com) (`v0.11.2`–`v0.11.55`).
 
 - **5-Minute Technical Walkthrough Video (MassEngine vs. HNSW, ES 9.5, OS FAISS, Qdrant & Milvus)**: [https://www.youtube.com/watch?v=fnZiKAPpn-A](https://www.youtube.com/watch?v=fnZiKAPpn-A)
 - **8-Core 21-Day Free Evaluation & Benchmark Guide**: [https://massengine.com/docs-eval](https://massengine.com/docs-eval)
@@ -67,30 +67,29 @@ MASSENGINE_API_KEY="meadm_change_me_bench_token" \
 
 ---
 
-## 0. AWS EC2 3-Way Head-to-Head (`Cohere-10M`: MassEngine `v0.11.3` vs. Elasticsearch `9.5.6` vs. OpenSearch `3.9.0` + FAISS)
+## 0. AWS EC2 3-Way Head-to-Head (`Cohere-10M`: MassEngine `v0.11.55` vs. Elasticsearch `9.5.6` vs. OpenSearch `3.9.0` + FAISS)
 
-11 dedicated single-node AWS EC2 evaluations (`c6id.4xlarge` `16c/32g` and `m6id.4xlarge` `16c/64g`, driven from `c6id.8xlarge` `32c/64g`) across all 7 official Zilliz `Cohere-10M` (`10,000,000 × 768-d`) exact ground-truth sets:
+10 dedicated single-node AWS EC2 evaluations (`c6id.4xlarge` `16c/32g` and `m6id.4xlarge` `16c/64g`, driven from `c6id.8xlarge` `32c/64g`) across all 7 official Zilliz `Cohere-10M` (`10,000,000 × 768-d`) exact ground-truth sets, running MassEngine `v0.11.55` zero-config defaults:
 
 | Tier & Configuration | Build + Optimize (`1` seg/shard) | Process RSS | NVMe Disk | Live Write `p99` (`1K/s`) | Live `1%` Filtered QPS (`p95`) |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **`16c32g` MassEngine `v0.11.3` (NVMe)** | **`2.0 min`** (`82,690/s`) | **`1.53 GiB` heap** (`12.36 GiB` mapped) | **`11.85 GiB`** | **`40.0 ms`** | **`3,844.4 QPS` (`6.61 ms`)** |
-| **`16c32g` MassEngine `v0.11.3` (In-Mem)** | **`2.1 min`** (`79,032/s`) | `1.72 GiB` heap (`12.55 GiB` mapped) | **`11.92 GiB`** | **`37.2 ms`** | **`4,015.7 QPS` (`6.21 ms`)** |
+| **`16c32g` MassEngine `v0.11.55` (Zero-Config)** | **`3.6 min`** (`46,546/s`) | **`2.20 GiB` heap** (`13.33 GiB` mapped) | **`11.96 GiB`** | **`24.6 ms`** | **`3,746.5 QPS` (`6.96 ms`)** |
 | `16c32g` ES `9.5.6` (`bbq_hnsw`) | `31.2 min` (`5,346/s`) | `11.35 GiB` | `30.58 GiB` | `88.4 ms` | `629.9 QPS` (`39.17 ms`) |
 | `16c32g` ES `9.5.6` (`int8_hnsw`) | `52.3 min` (`3,189/s`) | `17.40 GiB` | `36.75 GiB` | `106.1 ms` | `867.4 QPS` (`29.97 ms`) |
 | `16c32g` OS `3.9.0` (`faiss_on_disk` `32x`) | `50.0 min` (`3,336/s`) | `29.05 GiB` | `31.44 GiB` | `272.6 ms` | `162.2 QPS` (`147.48 ms`) |
 | `16c32g` OS `3.9.0` (`faiss_fp16`, `mem_opt`) | `64.6 min` (`2,578/s`) | `12.93 GiB` | `44.70 GiB` | `225.7 ms` | `9.8 QPS` (`2,051.81 ms`) |
-| **`16c64g` MassEngine `v0.11.3` (In-Mem)** | **`2.6 min`** (`64,764/s`) | **`1.72 GiB` heap** (`12.55 GiB` mapped) | **`11.90 GiB`** | **`40.3 ms`** | **`3,544.7 QPS` (`7.14 ms`)** |
+| **`16c64g` MassEngine `v0.11.55` (Zero-Config)** | **`2.6 min`** (`65,208/s`) | **`2.27 GiB` heap** (`13.40 GiB` mapped) | **`11.86 GiB`** | **`23.3 ms`** | **`3,893.4 QPS` (`6.70 ms`)** |
 | `16c64g` ES `9.5.6` (`bbq_hnsw`) | `32.5 min` (`5,127/s`) | `19.89 GiB` | `30.58 GiB` | `91.5 ms` | `570.3 QPS` (`42.42 ms`) |
 | `16c64g` ES `9.5.6` (`int8_hnsw`) | `48.8 min` (`3,416/s`) | `26.21 GiB` | `36.75 GiB` | `99.9 ms` | `840.0 QPS` (`30.21 ms`) |
 | `16c64g` OS `3.9.0` (`faiss_on_disk` `32x`) | `39.5 min` (`4,214/s`) | `48.41 GiB` | `31.44 GiB` | `277.7 ms` | `162.2 QPS` (`150.55 ms`) |
 | `16c64g` OS `3.9.0` (`faiss_fp16`, Full In-RAM) | `67.2 min` (`2,480/s`) | `38.96 GiB` | `44.70 GiB` | `262.4 ms` | `933.1 QPS` (`34.60 ms`) |
 
 - Reproducible 4-phase driver & dataset stager: [`es-opensearch-10m/`](./es-opensearch-10m/)
-- All 11 raw JSON telemetry files & auto-generated summary tables: [`results/cohere-10m-es-os-faiss/`](./results/cohere-10m-es-os-faiss/) ([`SUMMARY.md`](./results/cohere-10m-es-os-faiss/SUMMARY.md))
+- All 10 raw JSON telemetry files & auto-generated summary tables: [`results/cohere-10m-es-os-faiss/`](./results/cohere-10m-es-os-faiss/) ([`SUMMARY.md`](./results/cohere-10m-es-os-faiss/SUMMARY.md))
 
 ---
 
-## 1. Official Zilliz `VectorDBBench` (`Cohere-10M`, `10,000,000 × 768-d`, `COSINE`, `RF=1`, `v0.11.2`)
+## 1. Official Zilliz `VectorDBBench` (`Cohere-10M`, `10,000,000 × 768-d`, `COSINE`, `RF=1`, `v0.11.55`)
 
 Executed with unmodified upstream [`zilliztech/VectorDBBench`](https://github.com/zilliztech/VectorDBBench) (`install_massengine_plugin.py` verifies via `git status --porcelain` that zero upstream runner, dataset, or metric files are modified) against a single 16-vCPU AWS EC2 node (`8` local shards, `RF=1`, `us-east-1`):
 
@@ -99,13 +98,13 @@ Executed with unmodified upstream [`zilliztech/VectorDBBench`](https://github.co
 
 | Official `VectorDBBench` Case | `16c64g` Full-RAM (`m6id.4xlarge`) | `16c32g` Lean-RAM (`c6id.4xlarge`) | Serial Latency (`p99` / `p95`) | `Recall@100` | 10M Load + Index Time |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **`Performance768D10M`** (Unfiltered) | **`378.6 QPS`** | **`403.7 QPS`** | `5.20 ms` / `4.80 ms` (NVMe)<br>`6.30 ms` / `5.80 ms` (RAM) | `0.9837` (NVMe)<br>`0.9840` (RAM) | **`645.7s` (`10.8m` RAM)**<br>**`646.8s` (`10.8m` NVMe)** |
-| **`Performance768D10M1P`** (Int Filter 1% • 99% Match) | **`292.3 QPS`** | **`309.4 QPS`** | `6.20 ms` / `5.90 ms` (NVMe)<br>`7.10 ms` / `6.70 ms` (RAM) | `0.9839` (NVMe)<br>`0.9842` (RAM) | Reused 10M index |
-| **`Performance768D10M99P`** (Int Filter 99% • 1% Match) | **`1,557.9 QPS`** | **`1,656.5 QPS`** | **`2.00 ms` / `1.80 ms` (NVMe)**<br>**`2.00 ms` / `1.90 ms` (RAM)** | `0.9639` (NVMe)<br>`0.9668` (RAM) | Reused 10M index |
-| **`LabelFilterPerformanceCase`** (1.0% Scalar Label) | **`3,790.2 QPS`** | **`3,755.3 QPS`** | **`1.50 ms` / `1.40 ms` (RAM)**<br>**`1.60 ms` / `1.50 ms` (NVMe)** | `0.9712` (RAM)<br>`0.9714` (NVMe) | **`663.6s` (`11.1m` NVMe)**<br>**`663.9s` (`11.1m` RAM)** |
-| **`StreamingPerformanceCase`** (100K @ `1,000 writes/s`) | **`1,679.0 QPS` (live)**<br>**`5,214.5 QPS` (post)** | **`1,706.3 QPS` (live)**<br>**`4,969.0 QPS` (post)** | `2.30 ms` live / `1.50 ms` post (NVMe)<br>`2.50 ms` live / `1.40 ms` post (RAM) | `0.9852–0.9853` (live)<br>`0.9839–0.9842` (post) | `0.80s–0.91s` optimize |
+| **`Performance768D10M`** (Unfiltered) | **`418.4 QPS`** | **`330.2 QPS`** | `6.00 ms` / `5.60 ms` (RAM)<br>`6.60 ms` / `6.00 ms` (NVMe) | `0.9848` (RAM)<br>`0.9845` (NVMe) | **`659.7s` (`11.0m` NVMe)**<br>**`672.5s` (`11.2m` RAM)** |
+| **`Performance768D10M1P`** (Int Filter 1% • 99% Match) | **`305.3 QPS`** | **`249.3 QPS`** | `7.20 ms` / `6.60 ms` (RAM)<br>`7.60 ms` / `7.10 ms` (NVMe) | `0.9855` (RAM)<br>`0.9855` (NVMe) | Reused 10M index |
+| **`Performance768D10M99P`** (Int Filter 99% • 1% Match) | **`1,739.0 QPS`** | **`1,793.1 QPS`** | **`1.70 ms` / `1.60 ms` (NVMe)**<br>**`1.90 ms` / `1.80 ms` (RAM)** | `0.9640` (NVMe)<br>`0.9627` (RAM) | Reused 10M index |
+| **`LabelFilterPerformanceCase`** (1.0% Scalar Label) | **`3,709.6 QPS`** | **`3,827.8 QPS`** | **`1.30 ms` / `1.30 ms` (NVMe)**<br>**`1.60 ms` / `1.50 ms` (RAM)** | `0.9697` (NVMe)<br>`0.9693` (RAM) | **`655.4s` (`10.9m` NVMe)**<br>**`685.8s` (`11.4m` RAM)** |
+| **`StreamingPerformanceCase`** (100K @ `1,000 writes/s`) | **`1,971.5 QPS` (live)**<br>**`5,892.7 QPS` (post)** | **`2,010.1 QPS` (live)**<br>**`6,219.4 QPS` (post)** | `2.10 ms` live / `1.30 ms` post (NVMe)<br>`2.30 ms` live / `1.60 ms` post (RAM) | `0.9656–0.9679` (live)<br>`0.9585–0.9615` (post) | Zero-config streaming |
 
-Raw unmodified `VectorDBBench` output JSONs: [`results/vectordbbench-cohere-10m/v0.11.2/`](./results/vectordbbench-cohere-10m/v0.11.2/) (archived `v0.9.19`: [`results/vectordbbench-cohere-10m/v0.9.19/`](./results/vectordbbench-cohere-10m/v0.9.19/)).
+Raw unmodified `VectorDBBench` output JSONs: [`results/vectordbbench-cohere-10m/v0.11.55/`](./results/vectordbbench-cohere-10m/v0.11.55/) (archived: [`v0.11.2/`](./results/vectordbbench-cohere-10m/v0.11.2/), [`v0.9.19/`](./results/vectordbbench-cohere-10m/v0.9.19/)).
 
 ---
 
