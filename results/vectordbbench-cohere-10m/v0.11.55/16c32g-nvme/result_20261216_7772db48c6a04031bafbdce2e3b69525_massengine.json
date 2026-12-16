@@ -1,0 +1,178 @@
+{
+  "run_id": "7772db48c6a04031bafbdce2e3b69525",
+  "task_label": "7772db48c6a04031bafbdce2e3b69525",
+  "results": [
+    {
+      "metrics": {
+        "max_load_count": 0,
+        "insert_duration": 562.4636,
+        "optimize_duration": 92.9465,
+        "load_duration": 655.4101,
+        "qps": 3827.7556,
+        "serial_latency_p99": 0.0013,
+        "serial_latency_p95": 0.0013,
+        "serial_latency_p50": 0.0012,
+        "recall": 0.9697,
+        "recall_min": 0.66,
+        "recall_p1": 0.88,
+        "recall_p5": 0.91,
+        "recall_p10": 0.93,
+        "recall_at": {
+          "100": 0.9697
+        },
+        "ndcg": 0.9749,
+        "mrr": 0.0,
+        "conc_num_list": [
+          1,
+          5,
+          10,
+          20,
+          30,
+          40,
+          60,
+          80
+        ],
+        "conc_qps_list": [
+          833.9588,
+          2748.5536,
+          3387.4435,
+          3751.5775,
+          3753.7007,
+          3779.2361,
+          3794.0661,
+          3827.7556
+        ],
+        "conc_latency_p99_list": [
+          0.0013473196399172592,
+          0.002769915319895517,
+          0.005240060600044671,
+          0.01252199258984547,
+          0.021959994860126248,
+          0.03142709056028248,
+          0.05234596256967048,
+          0.07471334460060458
+        ],
+        "conc_latency_p95_list": [
+          0.0012793861004865902,
+          0.0023067071000696156,
+          0.004101578500240066,
+          0.009164767700031004,
+          0.01553597674992488,
+          0.021993078200284795,
+          0.03577058449991454,
+          0.05147573399972316
+        ],
+        "conc_latency_p50_list": [
+          0.0011926010001843679,
+          0.0018104714999935823,
+          0.0029366839999056538,
+          0.004838163999920653,
+          0.006906072499987204,
+          0.00910161599949788,
+          0.013185929999963264,
+          0.016779790999862598
+        ],
+        "conc_latency_avg_list": [
+          0.0011980818741338182,
+          0.0018180244856915513,
+          0.0029508188714915265,
+          0.0053291290946693125,
+          0.007989511818355605,
+          0.010580248203250224,
+          0.01580723811373081,
+          0.020889349616222817
+        ],
+        "payload_profile": "ids_only",
+        "payload_estimated_bytes_per_query": 2000,
+        "inserted_count": 10000000,
+        "insert_rows_per_second": 0.0,
+        "insert_completion_seconds": 0.0,
+        "searchable_after_insert_seconds": 0.0,
+        "indexed_after_searchable_seconds": 0.0,
+        "additional_parameters": {
+          "insert_batch_size": 4096,
+          "load_concurrency": 16,
+          "ground_truth": {
+            "file": "neighbors_labels_label_1p.parquet",
+            "query_count": 1000,
+            "width": 1000
+          }
+        },
+        "st_ideal_insert_duration": 0,
+        "st_search_stage_list": [],
+        "st_search_time_list": [],
+        "st_max_qps_list_list": [],
+        "st_recall_list": [],
+        "st_recall_min_list": [],
+        "st_recall_p1_list": [],
+        "st_recall_p5_list": [],
+        "st_recall_p10_list": [],
+        "st_ndcg_list": [],
+        "st_serial_latency_p99_list": [],
+        "st_serial_latency_p95_list": [],
+        "st_conc_failed_rate_list": [],
+        "st_conc_num_list_list": [],
+        "st_conc_qps_list_list": [],
+        "st_conc_latency_p99_list_list": [],
+        "st_conc_latency_p95_list_list": [],
+        "st_conc_latency_avg_list_list": []
+      },
+      "task_config": {
+        "db": "MassEngine",
+        "db_config": {
+          "db_label": "16c32g-nvme-c6id.4xlarge",
+          "version": "v0.11.55",
+          "note": "",
+          "url": "**********",
+          "api_key": "**********",
+          "tenant": "vdbbench"
+        },
+        "db_case_config": {
+          "metric_type": "COSINE",
+          "num_shards": 8,
+          "rf": 1,
+          "data_type": "int8",
+          "nprobe": 60,
+          "rerank_pool": 384
+        },
+        "case_config": {
+          "case_id": 300,
+          "custom_case": {
+            "dataset_with_size_type": "Large Cohere (768dim, 10M)",
+            "label_percentage": 0.01
+          },
+          "payload_profile": "ids_only",
+          "k": 100,
+          "nq": 1,
+          "concurrency_search_config": {
+            "num_concurrency": [
+              1,
+              5,
+              10,
+              20,
+              30,
+              40,
+              60,
+              80
+            ],
+            "concurrency_duration": 30,
+            "concurrency_timeout": 3600,
+            "serial_cooldown": 0.0
+          }
+        },
+        "stages": [
+          "drop_old",
+          "load",
+          "search_serial",
+          "search_concurrent"
+        ],
+        "load_concurrency": 16,
+        "insert_batch_size": 4096
+      },
+      "label": ":)",
+      "dataset_metadata": null
+    }
+  ],
+  "file_fmt": "result_{}_{}_{}.json",
+  "timestamp": 1797379200.0
+}
