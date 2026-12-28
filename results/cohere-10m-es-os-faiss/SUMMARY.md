@@ -6,12 +6,12 @@
 |---|---:|---:|---:|---:|---:|---:|
 | `16c32g_c6id.4xlarge_es_9.5.6_bbq_hnsw` | 1321.2s (22.0m) | 549.5s (9.2m) | **31.2 min** (5,346 docs/s) | 11.35 GiB | 12.64 GiB | 30.58 GiB |
 | `16c32g_c6id.4xlarge_es_9.5.6_int8_hnsw` | 1425.0s (23.8m) | 1711.2s (28.5m) | **52.3 min** (3,189 docs/s) | 17.40 GiB | 8.06 GiB | 36.75 GiB |
-| `16c32g_c6id.4xlarge_massengine_v0.11.55_mem` | 152.7s (2.5m) | 62.1s (1.0m) | **3.6 min** (46,546 docs/s) | 2.20 GiB heap (13.33 GiB mapped) | 12.21 GiB | 11.96 GiB |
+| `16c32g_c6id.4xlarge_massengine_v2.0.4_mem` | 168.4s (2.8m) | 30.9s (0.5m) | **3.3 min** (50,173 docs/s) | 1.81 GiB heap (7.79 GiB mapped) | 6.33 GiB | 6.09 GiB |
 | `16c32g_c6id.4xlarge_os_3.9.0_faiss_fp16` | 1905.7s (31.8m) | 1973.1s (32.9m) | **64.6 min** (2,578 docs/s) | 12.93 GiB | 5.78 GiB | 44.70 GiB |
 | `16c32g_c6id.4xlarge_os_3.9.0_faiss_on_disk` | 1405.2s (23.4m) | 1592.7s (26.5m) | **50.0 min** (3,336 docs/s) | 29.05 GiB | 17.73 GiB | 31.44 GiB |
 | `16c64g_m6id.4xlarge_es_9.5.6_bbq_hnsw` | 1331.8s (22.2m) | 618.6s (10.3m) | **32.5 min** (5,127 docs/s) | 19.89 GiB | 30.99 GiB | 30.58 GiB |
 | `16c64g_m6id.4xlarge_es_9.5.6_int8_hnsw` | 1609.3s (26.8m) | 1318.0s (22.0m) | **48.8 min** (3,416 docs/s) | 26.21 GiB | 23.80 GiB | 36.75 GiB |
-| `16c64g_m6id.4xlarge_massengine_v0.11.55_mem` | 133.0s (2.2m) | 20.3s (0.3m) | **2.6 min** (65,208 docs/s) | 2.27 GiB heap (13.40 GiB mapped) | 12.11 GiB | 11.86 GiB |
+| `16c64g_m6id.4xlarge_massengine_v2.0.4_mem` | 178.9s (3.0m) | 30.8s (0.5m) | **3.5 min** (47,676 docs/s) | 2.58 GiB heap (8.57 GiB mapped) | 6.33 GiB | 6.09 GiB |
 | `16c64g_m6id.4xlarge_os_3.9.0_faiss_fp16` | 2137.0s (35.6m) | 1895.2s (31.6m) | **67.2 min** (2,480 docs/s) | 38.96 GiB | 21.34 GiB | 44.70 GiB |
 | `16c64g_m6id.4xlarge_os_3.9.0_faiss_on_disk` | 1226.2s (20.4m) | 1146.8s (19.1m) | **39.5 min** (4,214 docs/s) | 48.41 GiB | 31.88 GiB | 31.44 GiB |
 
@@ -33,13 +33,13 @@
 | `16c32g_c6id.4xlarge_es_9.5.6_int8_hnsw` | `label_1p` (1%) | 0.7554 | 23.99 / 45.48 | 111.5 | **113.1** |
 | `16c32g_c6id.4xlarge_es_9.5.6_int8_hnsw` | `label_0_1p` (0.1%) | 0.9222 | 17.51 / 26.21 | 208.0 | **209.8** |
 | `16c32g_c6id.4xlarge_es_9.5.6_int8_hnsw` | `int_range_1p` (1% (range)) | 0.7458 | 24.16 / 43.91 | 119.9 | **113.4** |
-| `16c32g_c6id.4xlarge_massengine_v0.11.55_mem` | `unfiltered_100p` (100%) | 0.9806 | 3.04 / 3.82 | 476.2 | **598.7** |
-| `16c32g_c6id.4xlarge_massengine_v0.11.55_mem` | `label_50p` (50%) | 0.9804 | 2.32 / 3.27 | 621.4 | **880.3** |
-| `16c32g_c6id.4xlarge_massengine_v0.11.55_mem` | `label_10p` (10%) | 0.9704 | 1.69 / 2.01 | 2,548.1 | **2,032.2** |
-| `16c32g_c6id.4xlarge_massengine_v0.11.55_mem` | `label_5p` (5%) | 0.9680 | 1.17 / 2.98 | 1,997.7 | **3,875.1** |
-| `16c32g_c6id.4xlarge_massengine_v0.11.55_mem` | `label_1p` (1%) | 0.9444 | 1.28 / 1.52 | 4,867.1 | **4,981.8** |
-| `16c32g_c6id.4xlarge_massengine_v0.11.55_mem` | `label_0_1p` (0.1%) | 0.9828 | 2.09 / 2.69 | 1,624.8 | **1,624.2** |
-| `16c32g_c6id.4xlarge_massengine_v0.11.55_mem` | `int_range_1p` (1% (range)) | 0.9466 | 1.67 / 2.02 | 2,213.2 | **2,241.5** |
+| `16c32g_c6id.4xlarge_massengine_v2.0.4_mem` | `unfiltered_100p` (100%) | 0.9576 | 3.42 / 4.57 | 828.3 | **833.2** |
+| `16c32g_c6id.4xlarge_massengine_v2.0.4_mem` | `label_50p` (50%) | 0.9688 | 3.03 / 4.16 | 881.0 | **876.5** |
+| `16c32g_c6id.4xlarge_massengine_v2.0.4_mem` | `label_10p` (10%) | 0.9628 | 1.89 / 2.83 | 1,709.7 | **1,728.4** |
+| `16c32g_c6id.4xlarge_massengine_v2.0.4_mem` | `label_5p` (5%) | 0.9610 | 1.52 / 2.20 | 2,466.3 | **2,571.9** |
+| `16c32g_c6id.4xlarge_massengine_v2.0.4_mem` | `label_1p` (1%) | 0.9688 | 1.30 / 1.71 | 3,817.3 | **3,989.6** |
+| `16c32g_c6id.4xlarge_massengine_v2.0.4_mem` | `label_0_1p` (0.1%) | 0.9718 | 1.18 / 1.50 | 4,405.7 | **4,562.7** |
+| `16c32g_c6id.4xlarge_massengine_v2.0.4_mem` | `int_range_1p` (1% (range)) | 0.9686 | 2.17 / 2.94 | 1,499.8 | **1,565.8** |
 | `16c32g_c6id.4xlarge_os_3.9.0_faiss_fp16` | `unfiltered_100p` (100%) | 0.8900 | 453.01 / 1162.92 | 8.0 | **8.2** |
 | `16c32g_c6id.4xlarge_os_3.9.0_faiss_fp16` | `label_50p` (50%) | 0.9327 | 440.42 / 860.59 | 4.2 | **3.7** |
 | `16c32g_c6id.4xlarge_os_3.9.0_faiss_fp16` | `label_10p` (10%) | 0.9700 | 1650.91 / 2370.12 | 0.0 | **0.0** |
@@ -68,13 +68,13 @@
 | `16c64g_m6id.4xlarge_es_9.5.6_int8_hnsw` | `label_1p` (1%) | 0.7620 | 25.97 / 91.87 | 69.1 | **67.6** |
 | `16c64g_m6id.4xlarge_es_9.5.6_int8_hnsw` | `label_0_1p` (0.1%) | 0.9226 | 24.96 / 49.00 | 117.2 | **116.6** |
 | `16c64g_m6id.4xlarge_es_9.5.6_int8_hnsw` | `int_range_1p` (1% (range)) | 0.7518 | 24.97 / 86.00 | 68.4 | **73.1** |
-| `16c64g_m6id.4xlarge_massengine_v0.11.55_mem` | `unfiltered_100p` (100%) | 0.9800 | 2.87 / 3.71 | 674.4 | **720.6** |
-| `16c64g_m6id.4xlarge_massengine_v0.11.55_mem` | `label_50p` (50%) | 0.9788 | 2.04 / 2.41 | 1,053.0 | **1,058.2** |
-| `16c64g_m6id.4xlarge_massengine_v0.11.55_mem` | `label_10p` (10%) | 0.9728 | 1.30 / 1.43 | 2,449.2 | **2,035.5** |
-| `16c64g_m6id.4xlarge_massengine_v0.11.55_mem` | `label_5p` (5%) | 0.9688 | 1.60 / 1.82 | 1,731.0 | **1,989.3** |
-| `16c64g_m6id.4xlarge_massengine_v0.11.55_mem` | `label_1p` (1%) | 0.9474 | 1.60 / 1.94 | 2,757.5 | **2,294.7** |
-| `16c64g_m6id.4xlarge_massengine_v0.11.55_mem` | `label_0_1p` (0.1%) | 0.9826 | 2.02 / 2.56 | 1,021.9 | **1,445.3** |
-| `16c64g_m6id.4xlarge_massengine_v0.11.55_mem` | `int_range_1p` (1% (range)) | 0.9440 | 2.22 / 2.52 | 1,410.9 | **1,536.8** |
+| `16c64g_m6id.4xlarge_massengine_v2.0.4_mem` | `unfiltered_100p` (100%) | 0.9536 | 3.46 / 4.61 | 880.3 | **886.4** |
+| `16c64g_m6id.4xlarge_massengine_v2.0.4_mem` | `label_50p` (50%) | 0.9600 | 3.20 / 4.33 | 942.0 | **951.6** |
+| `16c64g_m6id.4xlarge_massengine_v2.0.4_mem` | `label_10p` (10%) | 0.9542 | 1.92 / 2.84 | 1,886.3 | **1,879.8** |
+| `16c64g_m6id.4xlarge_massengine_v2.0.4_mem` | `label_5p` (5%) | 0.9584 | 1.59 / 2.26 | 2,794.0 | **2,824.0** |
+| `16c64g_m6id.4xlarge_massengine_v2.0.4_mem` | `label_1p` (1%) | 0.9674 | 1.34 / 1.71 | 4,106.9 | **4,346.9** |
+| `16c64g_m6id.4xlarge_massengine_v2.0.4_mem` | `label_0_1p` (0.1%) | 0.9650 | 1.18 / 1.49 | 4,461.8 | **4,656.7** |
+| `16c64g_m6id.4xlarge_massengine_v2.0.4_mem` | `int_range_1p` (1% (range)) | 0.9636 | 2.22 / 2.91 | 1,600.8 | **1,627.7** |
 | `16c64g_m6id.4xlarge_os_3.9.0_faiss_fp16` | `unfiltered_100p` (100%) | 0.9471 | 83.48 / 109.90 | 51.4 | **49.5** |
 | `16c64g_m6id.4xlarge_os_3.9.0_faiss_fp16` | `label_50p` (50%) | 0.9587 | 229.39 / 333.08 | 24.6 | **27.0** |
 | `16c64g_m6id.4xlarge_os_3.9.0_faiss_fp16` | `label_10p` (10%) | 0.9620 | 163.39 / 211.78 | 35.7 | **37.5** |
@@ -108,13 +108,13 @@
 | `16c32g_c6id.4xlarge_es_9.5.6_int8_hnsw` | `label_1p` (1%) | 0.5876 | 2.82 / 4.90 | 1,408.9 | **1,435.9** |
 | `16c32g_c6id.4xlarge_es_9.5.6_int8_hnsw` | `label_0_1p` (0.1%) | 0.9234 | 1.47 / 1.71 | 3,794.9 | **4,009.8** |
 | `16c32g_c6id.4xlarge_es_9.5.6_int8_hnsw` | `int_range_1p` (1% (range)) | 0.5688 | 2.86 / 5.23 | 1,362.1 | **1,340.9** |
-| `16c32g_c6id.4xlarge_massengine_v0.11.55_mem` | `unfiltered_100p` (100%) | 0.9792 | 2.09 / 2.79 | 937.9 | **947.0** |
-| `16c32g_c6id.4xlarge_massengine_v0.11.55_mem` | `label_50p` (50%) | 0.9770 | 1.61 / 2.08 | 1,445.8 | **1,438.8** |
-| `16c32g_c6id.4xlarge_massengine_v0.11.55_mem` | `label_10p` (10%) | 0.9698 | 1.04 / 1.19 | 4,129.2 | **4,182.9** |
-| `16c32g_c6id.4xlarge_massengine_v0.11.55_mem` | `label_5p` (5%) | 0.9648 | 0.92 / 1.02 | 5,470.4 | **5,719.7** |
-| `16c32g_c6id.4xlarge_massengine_v0.11.55_mem` | `label_1p` (1%) | 0.9436 | 0.76 / 0.85 | 7,769.2 | **8,734.8** |
-| `16c32g_c6id.4xlarge_massengine_v0.11.55_mem` | `label_0_1p` (0.1%) | 0.9800 | 1.44 / 1.75 | 2,521.6 | **2,533.2** |
-| `16c32g_c6id.4xlarge_massengine_v0.11.55_mem` | `int_range_1p` (1% (range)) | 0.9436 | 1.08 / 1.19 | 3,182.7 | **3,199.4** |
+| `16c32g_c6id.4xlarge_massengine_v2.0.4_mem` | `unfiltered_100p` (100%) | 0.9576 | 3.02 / 4.18 | 889.8 | **925.7** |
+| `16c32g_c6id.4xlarge_massengine_v2.0.4_mem` | `label_50p` (50%) | 0.9688 | 2.75 / 3.74 | 966.8 | **971.3** |
+| `16c32g_c6id.4xlarge_massengine_v2.0.4_mem` | `label_10p` (10%) | 0.9630 | 1.75 / 2.62 | 1,927.8 | **1,954.7** |
+| `16c32g_c6id.4xlarge_massengine_v2.0.4_mem` | `label_5p` (5%) | 0.9604 | 1.41 / 1.98 | 3,052.9 | **3,068.2** |
+| `16c32g_c6id.4xlarge_massengine_v2.0.4_mem` | `label_1p` (1%) | 0.9514 | 0.91 / 1.06 | 7,235.4 | **8,086.8** |
+| `16c32g_c6id.4xlarge_massengine_v2.0.4_mem` | `label_0_1p` (0.1%) | 0.9646 | 0.73 / 0.96 | 10,070.2 | **12,117.4** |
+| `16c32g_c6id.4xlarge_massengine_v2.0.4_mem` | `int_range_1p` (1% (range)) | 0.9486 | 0.97 / 1.14 | 6,675.2 | **7,508.2** |
 | `16c32g_c6id.4xlarge_os_3.9.0_faiss_fp16` | `unfiltered_100p` (100%) | 0.8605 | 123.59 / 207.94 | 1,478.3 | **2,700.4** |
 | `16c32g_c6id.4xlarge_os_3.9.0_faiss_fp16` | `label_50p` (50%) | 0.8956 | 30.58 / 42.97 | 178.2 | **179.6** |
 | `16c32g_c6id.4xlarge_os_3.9.0_faiss_fp16` | `label_10p` (10%) | 0.9130 | 103.38 / 174.46 | 78.8 | **119.4** |
@@ -143,13 +143,13 @@
 | `16c64g_m6id.4xlarge_es_9.5.6_int8_hnsw` | `label_1p` (1%) | 0.5716 | 3.01 / 5.70 | 1,263.0 | **1,267.3** |
 | `16c64g_m6id.4xlarge_es_9.5.6_int8_hnsw` | `label_0_1p` (0.1%) | 0.9238 | 1.56 / 1.94 | 3,509.2 | **3,848.8** |
 | `16c64g_m6id.4xlarge_es_9.5.6_int8_hnsw` | `int_range_1p` (1% (range)) | 0.5720 | 3.03 / 5.55 | 1,290.2 | **1,294.0** |
-| `16c64g_m6id.4xlarge_massengine_v0.11.55_mem` | `unfiltered_100p` (100%) | 0.9768 | 1.89 / 2.29 | 1,049.3 | **1,059.3** |
-| `16c64g_m6id.4xlarge_massengine_v0.11.55_mem` | `label_50p` (50%) | 0.9742 | 1.46 / 1.73 | 1,610.2 | **1,603.6** |
-| `16c64g_m6id.4xlarge_massengine_v0.11.55_mem` | `label_10p` (10%) | 0.9674 | 0.98 / 1.09 | 4,452.7 | **4,521.5** |
-| `16c64g_m6id.4xlarge_massengine_v0.11.55_mem` | `label_5p` (5%) | 0.9630 | 0.87 / 0.97 | 5,824.4 | **6,164.7** |
-| `16c64g_m6id.4xlarge_massengine_v0.11.55_mem` | `label_1p` (1%) | 0.9400 | 0.74 / 0.80 | 8,117.6 | **9,022.3** |
-| `16c64g_m6id.4xlarge_massengine_v0.11.55_mem` | `label_0_1p` (0.1%) | 0.9812 | 1.42 / 1.52 | 2,488.2 | **2,488.2** |
-| `16c64g_m6id.4xlarge_massengine_v0.11.55_mem` | `int_range_1p` (1% (range)) | 0.9390 | 1.04 / 1.14 | 3,441.2 | **3,461.6** |
+| `16c64g_m6id.4xlarge_massengine_v2.0.4_mem` | `unfiltered_100p` (100%) | 0.9536 | 3.13 / 4.32 | 955.2 | **993.2** |
+| `16c64g_m6id.4xlarge_massengine_v2.0.4_mem` | `label_50p` (50%) | 0.9600 | 2.75 / 3.85 | 1,085.3 | **1,092.6** |
+| `16c64g_m6id.4xlarge_massengine_v2.0.4_mem` | `label_10p` (10%) | 0.9544 | 1.72 / 2.57 | 2,092.2 | **2,084.8** |
+| `16c64g_m6id.4xlarge_massengine_v2.0.4_mem` | `label_5p` (5%) | 0.9576 | 1.42 / 1.96 | 3,225.9 | **3,253.6** |
+| `16c64g_m6id.4xlarge_massengine_v2.0.4_mem` | `label_1p` (1%) | 0.9468 | 0.93 / 1.07 | 7,399.3 | **8,432.4** |
+| `16c64g_m6id.4xlarge_massengine_v2.0.4_mem` | `label_0_1p` (0.1%) | 0.9608 | 0.77 / 0.98 | 10,001.7 | **11,897.2** |
+| `16c64g_m6id.4xlarge_massengine_v2.0.4_mem` | `int_range_1p` (1% (range)) | 0.9430 | 1.00 / 1.16 | 6,529.3 | **7,518.8** |
 | `16c64g_m6id.4xlarge_os_3.9.0_faiss_fp16` | `unfiltered_100p` (100%) | 0.8526 | 2.23 / 2.65 | 1,947.7 | **1,983.2** |
 | `16c64g_m6id.4xlarge_os_3.9.0_faiss_fp16` | `label_50p` (50%) | 0.8492 | 10.73 / 17.50 | 249.3 | **249.0** |
 | `16c64g_m6id.4xlarge_os_3.9.0_faiss_fp16` | `label_10p` (10%) | 0.8368 | 4.48 / 5.30 | 930.8 | **934.0** |
@@ -179,9 +179,9 @@
 | `16c32g_c6id.4xlarge_es_9.5.6_int8_hnsw` | `label_10p` | `{"num_candidates":250}` | 0.8492 | 4.33 / 5.94 | **928.8** |
 | `16c32g_c6id.4xlarge_es_9.5.6_int8_hnsw` | `label_1p` | `{"num_candidates":250}` | 0.7078 | 5.00 / 6.58 | **710.8** |
 | `16c32g_c6id.4xlarge_es_9.5.6_int8_hnsw` | `label_1p_nc1000` | `{"num_candidates":1000}` | 0.8164 | 17.38 / 22.95 | **203.5** |
-| `16c32g_c6id.4xlarge_massengine_v0.11.55_mem` | `unfiltered_100p` | `{"nprobe":36,"rerank_pool":256}` | 0.9840 | 3.14 / 4.08 | **549.1** |
-| `16c32g_c6id.4xlarge_massengine_v0.11.55_mem` | `label_10p` | `{"nprobe":36,"rerank_pool":256}` | 0.9806 | 1.32 / 1.54 | **2,515.2** |
-| `16c32g_c6id.4xlarge_massengine_v0.11.55_mem` | `label_1p` | `{"nprobe":36,"rerank_pool":256}` | 0.9686 | 0.94 / 1.02 | **5,518.0** |
+| `16c32g_c6id.4xlarge_massengine_v2.0.4_mem` | `unfiltered_100p` | `{"nprobe":36,"rerank_pool":256}` | 0.9716 | 4.20 / 5.14 | **568.5** |
+| `16c32g_c6id.4xlarge_massengine_v2.0.4_mem` | `label_10p` | `{"nprobe":36,"rerank_pool":256}` | 0.9736 | 2.29 / 2.73 | **1,205.2** |
+| `16c32g_c6id.4xlarge_massengine_v2.0.4_mem` | `label_1p` | `{"nprobe":36,"rerank_pool":256}` | 0.9662 | 1.03 / 1.29 | **6,033.2** |
 | `16c32g_c6id.4xlarge_os_3.9.0_faiss_fp16` | `unfiltered_100p` | `{"ef_search":250}` | 0.8948 | 38.77 / 59.53 | **790.6** |
 | `16c32g_c6id.4xlarge_os_3.9.0_faiss_fp16` | `label_10p` | `{"ef_search":250}` | 0.9118 | 116.31 / 192.88 | **41.0** |
 | `16c32g_c6id.4xlarge_os_3.9.0_faiss_fp16` | `label_1p` | `{"ef_search":250}` | 1.0000 | 215.09 / 308.79 | **21.5** |
@@ -202,9 +202,9 @@
 | `16c64g_m6id.4xlarge_es_9.5.6_int8_hnsw` | `label_10p` | `{"num_candidates":250}` | 0.8504 | 4.61 / 6.01 | **892.9** |
 | `16c64g_m6id.4xlarge_es_9.5.6_int8_hnsw` | `label_1p` | `{"num_candidates":250}` | 0.6982 | 5.18 / 6.92 | **685.1** |
 | `16c64g_m6id.4xlarge_es_9.5.6_int8_hnsw` | `label_1p_nc1000` | `{"num_candidates":1000}` | 0.8188 | 18.57 / 24.13 | **196.2** |
-| `16c64g_m6id.4xlarge_massengine_v0.11.55_mem` | `unfiltered_100p` | `{"nprobe":36,"rerank_pool":256}` | 0.9842 | 2.81 / 3.44 | **611.1** |
-| `16c64g_m6id.4xlarge_massengine_v0.11.55_mem` | `label_10p` | `{"nprobe":36,"rerank_pool":256}` | 0.9804 | 1.23 / 1.34 | **2,741.2** |
-| `16c64g_m6id.4xlarge_massengine_v0.11.55_mem` | `label_1p` | `{"nprobe":36,"rerank_pool":256}` | 0.9656 | 0.91 / 0.98 | **5,884.7** |
+| `16c64g_m6id.4xlarge_massengine_v2.0.4_mem` | `unfiltered_100p` | `{"nprobe":36,"rerank_pool":256}` | 0.9688 | 4.36 / 5.60 | **586.8** |
+| `16c64g_m6id.4xlarge_massengine_v2.0.4_mem` | `label_10p` | `{"nprobe":36,"rerank_pool":256}` | 0.9662 | 2.34 / 3.27 | **1,258.8** |
+| `16c64g_m6id.4xlarge_massengine_v2.0.4_mem` | `label_1p` | `{"nprobe":36,"rerank_pool":256}` | 0.9644 | 1.08 / 1.30 | **6,041.8** |
 | `16c64g_m6id.4xlarge_os_3.9.0_faiss_fp16` | `unfiltered_100p` | `{"ef_search":250}` | 0.8762 | 3.29 / 4.11 | **1,122.2** |
 | `16c64g_m6id.4xlarge_os_3.9.0_faiss_fp16` | `label_10p` | `{"ef_search":250}` | 0.8740 | 4.94 / 7.20 | **664.2** |
 | `16c64g_m6id.4xlarge_os_3.9.0_faiss_fp16` | `label_1p` | `{"ef_search":250}` | 0.7782 | 4.16 / 5.18 | **909.3** |
@@ -226,11 +226,11 @@
 | `16c32g_c6id.4xlarge_es_9.5.6_int8_hnsw` | `unfiltered_100p` | 0.8949 | 2.83 / 3.03 | **2,225.2** |
 | `16c32g_c6id.4xlarge_es_9.5.6_int8_hnsw` | `label_1p` | 0.6314 | 6.34 / 6.84 | **813.8** |
 | `16c32g_c6id.4xlarge_es_9.5.6_int8_hnsw` | `int_range_1p` | 0.6157 | 6.12 / 6.62 | **832.8** |
-| `16c32g_c6id.4xlarge_massengine_v0.11.55_mem` | `unfiltered_100p` | 0.9794 | 3.89 / 4.29 | **645.2** |
-| `16c32g_c6id.4xlarge_massengine_v0.11.55_mem` | `label_1p` | 0.9198 | 1.07 / 1.11 | **5,955.9** |
-| `16c32g_c6id.4xlarge_massengine_v0.11.55_mem` | `int_range_1p` | 0.9171 | 1.50 / 1.57 | **2,178.9** |
-| `16c32g_c6id.4xlarge_massengine_v0.11.55_mem` | `unfiltered_100p_hi98` | 0.9843 | 5.27 / 5.97 | **389.0** |
-| `16c32g_c6id.4xlarge_massengine_v0.11.55_mem` | `label_1p_hi98` | 0.9651 | 1.24 / 1.30 | **3,976.6** |
+| `16c32g_c6id.4xlarge_massengine_v2.0.4_mem` | `unfiltered_100p` | 0.9616 | 4.73 / 5.32 | **637.1** |
+| `16c32g_c6id.4xlarge_massengine_v2.0.4_mem` | `label_1p` | 0.9500 | 1.49 / 1.57 | **5,130.0** |
+| `16c32g_c6id.4xlarge_massengine_v2.0.4_mem` | `int_range_1p` | 0.9480 | 1.50 / 1.57 | **4,928.3** |
+| `16c32g_c6id.4xlarge_massengine_v2.0.4_mem` | `unfiltered_100p_hi98` | 0.9751 | 6.91 / 7.33 | **396.8** |
+| `16c32g_c6id.4xlarge_massengine_v2.0.4_mem` | `label_1p_hi98` | 0.9759 | 1.69 / 1.80 | **4,027.0** |
 | `16c32g_c6id.4xlarge_os_3.9.0_faiss_fp16` | `unfiltered_100p` | 0.8903 | 52.51 / 65.17 | **420.8** |
 | `16c32g_c6id.4xlarge_os_3.9.0_faiss_fp16` | `label_1p` | 1.0000 | 376.94 / 958.42 | **24.3** |
 | `16c32g_c6id.4xlarge_os_3.9.0_faiss_fp16` | `int_range_1p` | 1.0000 | 342.54 / 422.59 | **17.4** |
@@ -243,11 +243,11 @@
 | `16c64g_m6id.4xlarge_es_9.5.6_int8_hnsw` | `unfiltered_100p` | 0.8939 | 2.92 / 3.07 | **2,198.6** |
 | `16c64g_m6id.4xlarge_es_9.5.6_int8_hnsw` | `label_1p` | 0.6239 | 6.62 / 7.19 | **778.5** |
 | `16c64g_m6id.4xlarge_es_9.5.6_int8_hnsw` | `int_range_1p` | 0.6158 | 6.50 / 7.05 | **800.9** |
-| `16c64g_m6id.4xlarge_massengine_v0.11.55_mem` | `unfiltered_100p` | 0.9784 | 3.25 / 3.45 | **725.3** |
-| `16c64g_m6id.4xlarge_massengine_v0.11.55_mem` | `label_1p` | 0.9099 | 1.00 / 1.04 | **6,283.6** |
-| `16c64g_m6id.4xlarge_massengine_v0.11.55_mem` | `int_range_1p` | 0.9070 | 1.39 / 1.45 | **2,379.1** |
-| `16c64g_m6id.4xlarge_massengine_v0.11.55_mem` | `unfiltered_100p_hi98` | 0.9847 | 4.62 / 4.96 | **431.8** |
-| `16c64g_m6id.4xlarge_massengine_v0.11.55_mem` | `label_1p_hi98` | 0.9604 | 1.18 / 1.23 | **4,240.9** |
+| `16c64g_m6id.4xlarge_massengine_v2.0.4_mem` | `unfiltered_100p` | 0.9581 | 5.04 / 5.66 | **687.9** |
+| `16c64g_m6id.4xlarge_massengine_v2.0.4_mem` | `label_1p` | 0.9455 | 1.43 / 1.49 | **5,086.8** |
+| `16c64g_m6id.4xlarge_massengine_v2.0.4_mem` | `int_range_1p` | 0.9440 | 1.53 / 1.57 | **4,851.8** |
+| `16c64g_m6id.4xlarge_massengine_v2.0.4_mem` | `unfiltered_100p_hi98` | 0.9737 | 7.07 / 7.91 | **414.8** |
+| `16c64g_m6id.4xlarge_massengine_v2.0.4_mem` | `label_1p_hi98` | 0.9750 | 1.67 / 1.75 | **4,103.9** |
 | `16c64g_m6id.4xlarge_os_3.9.0_faiss_fp16` | `unfiltered_100p` | 0.8640 | 3.88 / 4.04 | **1,246.2** |
 | `16c64g_m6id.4xlarge_os_3.9.0_faiss_fp16` | `label_1p` | 1.0000 | 18.10 / 18.43 | **222.0** |
 | `16c64g_m6id.4xlarge_os_3.9.0_faiss_fp16` | `int_range_1p` | 1.0000 | 17.94 / 18.28 | **224.7** |
@@ -261,11 +261,11 @@
 |---|---:|---:|---:|---:|---:|
 | `16c32g_c6id.4xlarge_es_9.5.6_bbq_hnsw` | 1,003.7/s | 88.4 ms | **1,957.3 QPS** (14.15 ms) | **629.9 QPS** (39.17 ms) | 36 |
 | `16c32g_c6id.4xlarge_es_9.5.6_int8_hnsw` | 1,003.6/s | 106.1 ms | **2,143.0 QPS** (13.65 ms) | **867.4 QPS** (29.97 ms) | 43 |
-| `16c32g_c6id.4xlarge_massengine_v0.11.55_mem` | 1,004.0/s | 24.6 ms | **667.8 QPS** (43.00 ms) | **3,746.5 QPS** (6.96 ms) | 8 |
+| `16c32g_c6id.4xlarge_massengine_v2.0.4_mem` | 1,004.0/s | 15.7 ms | **854.3 QPS** (22.95 ms) | **5,166.0 QPS** (5.32 ms) | 8 |
 | `16c32g_c6id.4xlarge_os_3.9.0_faiss_fp16` | 1,000.6/s | 225.7 ms | **793.3 QPS** (47.72 ms) | **9.8 QPS** (2051.81 ms) | 40 |
 | `16c32g_c6id.4xlarge_os_3.9.0_faiss_on_disk` | 1,003.1/s | 272.6 ms | **953.7 QPS** (28.53 ms) | **162.2 QPS** (147.48 ms) | 52 |
 | `16c64g_m6id.4xlarge_es_9.5.6_bbq_hnsw` | 1,003.6/s | 91.5 ms | **1,742.7 QPS** (15.06 ms) | **570.3 QPS** (42.42 ms) | 33 |
 | `16c64g_m6id.4xlarge_es_9.5.6_int8_hnsw` | 1,003.5/s | 99.9 ms | **2,145.5 QPS** (13.24 ms) | **840.0 QPS** (30.21 ms) | 49 |
-| `16c64g_m6id.4xlarge_massengine_v0.11.55_mem` | 1,004.0/s | 23.3 ms | **755.2 QPS** (37.99 ms) | **3,893.4 QPS** (6.70 ms) | 8 |
+| `16c64g_m6id.4xlarge_massengine_v2.0.4_mem` | 1,004.0/s | 14.8 ms | **888.5 QPS** (21.98 ms) | **5,131.3 QPS** (5.28 ms) | 8 |
 | `16c64g_m6id.4xlarge_os_3.9.0_faiss_fp16` | 1,003.5/s | 262.4 ms | **1,129.1 QPS** (23.26 ms) | **933.1 QPS** (34.60 ms) | 46 |
 | `16c64g_m6id.4xlarge_os_3.9.0_faiss_on_disk` | 1,003.4/s | 277.7 ms | **974.9 QPS** (28.02 ms) | **162.2 QPS** (150.55 ms) | 32 |

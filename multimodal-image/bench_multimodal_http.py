@@ -12,6 +12,7 @@ import argparse
 import concurrent.futures
 import json
 import math
+import multiprocessing as mp
 import os
 import statistics
 import struct
@@ -138,6 +139,41 @@ def http_json(http: urllib3.PoolManager, base_url: str, api_key: str, method: st
     return json.loads(resp.data.decode("utf-8")) if resp.data else {}
 
 
+_FORK_PAYLOADS: list[bytes] = []
+_FORK_URL = ""
+_FORK_HEADERS: dict[str, str] = {}
+_FORK_STOP_AT = 0.0
+
+
+def _fork_worker_main(args: tuple[int, int, int]) -> list[float]:
+    proc_id, n_threads, seed_base = args
+    h = urllib3.PoolManager(
+        num_pools=2,
+        maxsize=max(4, n_threads * 2),
+        timeout=urllib3.Timeout(connect=10.0, read=60.0),
+    )
+    nq = len(_FORK_PAYLOADS)
+    try:
+        def _t(tid: int) -> list[float]:
+            local: list[float] = []
+            seq = (seed_base + tid) * 97
+            while time.perf_counter() < _FORK_STOP_AT:
+                p = _FORK_PAYLOADS[seq % nq]
+                seq += 1
+                s0 = time.perf_counter()
+                r = h.request("POST", _FORK_URL, body=p, headers=_FORK_HEADERS)
+                if r.status == 200:
+                    local.append((time.perf_counter() - s0) * 1000.0)
+            return local
+
+        if n_threads == 1:
+            return _t(0)
+        with concurrent.futures.ThreadPoolExecutor(max_workers=n_threads) as tpool:
+            return [x for sub in tpool.map(_t, range(n_threads)) for x in sub]
+    finally:
+        h.clear()
+
+
 def run_dtype(
     base_url: str,
     api_key: str,
@@ -177,8 +213,10 @@ def run_dtype(
             "database": db_name,
             "num_shards": shards,
             "rf": rf,
+            "dim": int(gt["dim"]),
             "data_type": dtype,
             "append_only": True,
+            "no_ttl": True,
         },
     )
 
@@ -187,12 +225,8 @@ def run_dtype(
         n_docs, raw_dim = struct.unpack("<II", f.read(8))
     vecs_mm = np.memmap(fbin_path, dtype="<f4", mode="r", offset=8, shape=(n_docs, raw_dim))
 
-    pad_dim = raw_dim if raw_dim % 64 == 0 else ((raw_dim + 63) // 64) * 64
+    pad_dim = raw_dim
     queries_np = np.asarray(gt["queries"], dtype="<f4")
-    if pad_dim != raw_dim:
-        q_pad = np.zeros((queries_np.shape[0], pad_dim), dtype="<f4")
-        q_pad[:, :raw_dim] = queries_np
-        queries_np = q_pad
 
     ranges = [(lo, min(lo + 50_000, n_docs)) for lo in range(0, n_docs, 50_000)]
 
@@ -233,6 +267,29 @@ def run_dtype(
     compact_sec = round(time.perf_counter() - tc, 2)
     total_sec = round(pure_sec + flush_sec + compact_sec, 2)
 
+    rss_gib = 0.0
+    disk_gib = 0.0
+    try:
+        import subprocess as _sp
+        rss_kb = int(_sp.check_output(["bash", "-c", "ps -o rss= -C massengine-node,massengine-server 2>/dev/null | awk '{s+=$1} END {print s+0}'"], text=True).strip() or "0")
+        rss_gib = round((rss_kb * 1024) / float(1 << 30), 3)
+    except Exception:
+        pass
+    try:
+        db_info = http_json(http, base_url, api_key, "GET", f"/v1/tenants/{tenant}/databases/{db_name}")
+        b_cnt = int(db_info.get("byte_count", 0))
+        if b_cnt > 0:
+            disk_gib = round(b_cnt / float(1 << 30), 3)
+    except Exception:
+        pass
+    if disk_gib == 0.0 and os.environ.get("MASSENGINE_DATA_DIR"):
+        try:
+            import subprocess as _sp
+            d_bytes = int(_sp.check_output(["bash", "-c", f"du -sb {os.environ['MASSENGINE_DATA_DIR']} 2>/dev/null | awk '{{s+=$1}} END {{print s+0}}'"], text=True).strip() or "0")
+            disk_gib = round(d_bytes / float(1 << 30), 3)
+        except Exception:
+            pass
+
     profiles_out: list[dict[str, Any]] = []
     search_headers = {"Authorization": f"Bearer {api_key}", "Content-Type": "application/octet-stream"}
     gt_unf = gt["gt_unfiltered_top100"]
@@ -240,7 +297,7 @@ def run_dtype(
     nq = len(queries_np)
 
     for pname, nprobe, rr, cat_id, run_sweep in PROFILES:
-        if cat_id > 0 and dtype != "int8":
+        if cat_id > 0 and dtype in ("float16", "int4"):
             continue
         payloads = [pack_mes1(tenant_b, db_b, queries_np[i], 10, nprobe, rr, cat_id) for i in range(nq)]
         for i in range(min(50, nq)):
@@ -275,27 +332,49 @@ def run_dtype(
         }
 
         if run_sweep:
+            global _FORK_PAYLOADS, _FORK_URL, _FORK_HEADERS, _FORK_STOP_AT
             sweep: list[dict[str, Any]] = []
             peak_qps = 0.0
+            has_fork = "fork" in mp.get_all_start_methods()
+            max_procs = min(os.cpu_count() or 8, 16)
             for conc in (1, 8, 16, 32, 64):
                 stop_at = time.perf_counter() + sweep_sec
 
-                def _sw(wid: int) -> list[float]:
-                    local: list[float] = []
-                    seq = wid * 97
-                    while time.perf_counter() < stop_at:
-                        p = payloads[seq % nq]
-                        seq += 1
-                        s0 = time.perf_counter()
-                        r = http.request("POST", f"{base_url}/v1/search", body=p, headers=search_headers)
-                        if r.status == 200:
-                            local.append((time.perf_counter() - s0) * 1000.0)
-                    return local
+                if has_fork and conc > 1:
+                    n_procs = min(conc, max_procs)
+                    base_t, rem_t = divmod(conc, n_procs)
+                    proc_args = []
+                    seed_off = 0
+                    for pid in range(n_procs):
+                        nt = base_t + (1 if pid < rem_t else 0)
+                        proc_args.append((pid, nt, seed_off))
+                        seed_off += nt
+                    _FORK_PAYLOADS = payloads
+                    _FORK_URL = f"{base_url}/v1/search"
+                    _FORK_HEADERS = search_headers
+                    _FORK_STOP_AT = stop_at
+                    t_s = time.perf_counter()
+                    ctx = mp.get_context("fork")
+                    with ctx.Pool(processes=n_procs) as ppool:
+                        all_lats = [x for sub in ppool.map(_fork_worker_main, proc_args) for x in sub]
+                    wall = max(time.perf_counter() - t_s, 1e-6)
+                else:
+                    def _sw(wid: int) -> list[float]:
+                        local: list[float] = []
+                        seq = wid * 97
+                        while time.perf_counter() < stop_at:
+                            p = payloads[seq % nq]
+                            seq += 1
+                            s0 = time.perf_counter()
+                            r = http.request("POST", f"{base_url}/v1/search", body=p, headers=search_headers)
+                            if r.status == 200:
+                                local.append((time.perf_counter() - s0) * 1000.0)
+                        return local
 
-                t_s = time.perf_counter()
-                with concurrent.futures.ThreadPoolExecutor(max_workers=conc) as pool:
-                    all_lats = [x for sub in pool.map(_sw, range(conc)) for x in sub]
-                wall = max(time.perf_counter() - t_s, 1e-6)
+                    t_s = time.perf_counter()
+                    with concurrent.futures.ThreadPoolExecutor(max_workers=conc) as pool:
+                        all_lats = [x for sub in pool.map(_sw, range(conc)) for x in sub]
+                    wall = max(time.perf_counter() - t_s, 1e-6)
                 all_lats.sort()
                 qps = round(len(all_lats) / wall, 1)
                 if qps > peak_qps:
@@ -316,8 +395,7 @@ def run_dtype(
             prof["conc_sweep"] = sweep
         profiles_out.append(prof)
 
-    http.clear()
-    return {
+    out_res: dict[str, Any] = {
         "data_type": dtype,
         "num_shards": shards,
         "pure_ingest_sec": pure_sec,
@@ -326,8 +404,16 @@ def run_dtype(
         "total_load_sec": total_sec,
         "pure_ingest_docs_per_sec": round(n_docs / max(pure_sec, 1e-6)),
         "effective_docs_per_sec": round(n_docs / max(total_sec, 1e-6)),
+        "rss_gib": rss_gib,
+        "disk_gib": disk_gib,
         "profiles": profiles_out,
     }
+    try:
+        http_json(http, base_url, api_key, "DELETE", f"/v1/tenants/{tenant}/databases/{db_name}")
+    except RuntimeError:
+        pass
+    http.clear()
+    return out_res
 
 
 def main() -> int:
@@ -335,7 +421,7 @@ def main() -> int:
     ap.add_argument("--url", default=os.environ.get("MASSENGINE_URL", "http://127.0.0.1:8080"))
     ap.add_argument("--api-key", default=os.environ.get("MASSENGINE_API_KEY", ""))
     ap.add_argument("--stage-dir", required=True)
-    ap.add_argument("--data-types", default="int8,float16,int4")
+    ap.add_argument("--data-types", default="in_memory")
     ap.add_argument("--shards", type=int, default=8)
     ap.add_argument("--rf", type=int, default=1)
     ap.add_argument("--workers", type=int, default=8)
@@ -370,6 +456,8 @@ def main() -> int:
         "num_vectors": gt["num_vectors"],
         "dim": gt["dim"],
         "num_queries": gt["num_queries"],
+        "host_cpus": os.cpu_count() or 1,
+        "timestamp_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "results": results,
     }
     with open(args.out, "w", encoding="utf-8") as f:

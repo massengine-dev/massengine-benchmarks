@@ -1,0 +1,228 @@
+{
+  "run_id": "9dac41d1376b4489821daf78353522b3",
+  "task_label": "9dac41d1376b4489821daf78353522b3",
+  "results": [
+    {
+      "metrics": {
+        "max_load_count": 0,
+        "insert_duration": 100.00157849700008,
+        "optimize_duration": 2.1772966060007093,
+        "load_duration": 0.0,
+        "qps": 0.0,
+        "serial_latency_p99": 0.0,
+        "serial_latency_p95": 0.0,
+        "serial_latency_p50": 0.0,
+        "recall": 0.0,
+        "recall_min": null,
+        "recall_p1": null,
+        "recall_p5": null,
+        "recall_p10": null,
+        "recall_at": {},
+        "ndcg": 0.0,
+        "mrr": 0.0,
+        "conc_num_list": [],
+        "conc_qps_list": [],
+        "conc_latency_p99_list": [],
+        "conc_latency_p95_list": [],
+        "conc_latency_p50_list": [],
+        "conc_latency_avg_list": [],
+        "payload_profile": "ids_only",
+        "payload_estimated_bytes_per_query": 0,
+        "inserted_count": 0,
+        "insert_rows_per_second": 0.0,
+        "insert_completion_seconds": 0.0,
+        "searchable_after_insert_seconds": 0.0,
+        "indexed_after_searchable_seconds": 0.0,
+        "additional_parameters": {},
+        "st_ideal_insert_duration": 100,
+        "st_search_stage_list": [
+          50,
+          80,
+          100,
+          110
+        ],
+        "st_search_time_list": [
+          50.995,
+          80.9902,
+          101.0367,
+          184.582
+        ],
+        "st_max_qps_list_list": [
+          0,
+          0,
+          1448.9941,
+          5141.3938
+        ],
+        "st_recall_list": [
+          0.5229,
+          0.8235,
+          1.0,
+          0.9751
+        ],
+        "st_recall_min_list": [
+          0.35,
+          0.69,
+          1.0,
+          0.81
+        ],
+        "st_recall_p1_list": [
+          0.41,
+          0.73,
+          1.0,
+          0.91
+        ],
+        "st_recall_p5_list": [
+          0.44,
+          0.76,
+          1.0,
+          0.94
+        ],
+        "st_recall_p10_list": [
+          0.46,
+          0.77,
+          1.0,
+          0.95
+        ],
+        "st_ndcg_list": [
+          0.5233,
+          0.8236,
+          1.0,
+          0.9799
+        ],
+        "st_serial_latency_p99_list": [
+          0.0016,
+          0.0021,
+          0.0023,
+          0.0017
+        ],
+        "st_serial_latency_p95_list": [
+          0.0013,
+          0.0019,
+          0.0022,
+          0.0014
+        ],
+        "st_conc_failed_rate_list": [
+          0,
+          0,
+          0.0,
+          0.0
+        ],
+        "st_conc_num_list_list": [
+          [],
+          [],
+          [
+            5,
+            10
+          ],
+          [
+            5,
+            10
+          ]
+        ],
+        "st_conc_qps_list_list": [
+          [],
+          [],
+          [
+            1306.1642,
+            1448.9941
+          ],
+          [
+            4129.7448,
+            5141.3938
+          ]
+        ],
+        "st_conc_latency_p99_list_list": [
+          [],
+          [],
+          [
+            0.006691,
+            0.012543
+          ],
+          [
+            0.00183,
+            0.003527
+          ]
+        ],
+        "st_conc_latency_p95_list_list": [
+          [],
+          [],
+          [
+            0.005943,
+            0.010559
+          ],
+          [
+            0.001606,
+            0.002871
+          ]
+        ],
+        "st_conc_latency_avg_list_list": [
+          [],
+          [],
+          [
+            0.003818003415666182,
+            0.00688772083084417
+          ],
+          [
+            0.0012032877277858409,
+            0.0019364358283575321
+          ]
+        ]
+      },
+      "task_config": {
+        "db": "MassEngine",
+        "db_config": {
+          "db_label": "16c32g-nvme-c6id.4xlarge",
+          "version": "v2.0.4",
+          "note": "",
+          "url": "**********",
+          "api_key": "**********",
+          "tenant": "vdbbench"
+        },
+        "db_case_config": {
+          "metric_type": "COSINE",
+          "num_shards": 8,
+          "rf": 1,
+          "data_type": "int8",
+          "nprobe": 28,
+          "rerank_pool": 320
+        },
+        "case_config": {
+          "case_id": 200,
+          "custom_case": {
+            "insert_rate": 1000
+          },
+          "payload_profile": null,
+          "k": 100,
+          "nq": 1,
+          "concurrency_search_config": {
+            "num_concurrency": [
+              1,
+              5,
+              10,
+              20,
+              30,
+              40,
+              60,
+              80
+            ],
+            "concurrency_duration": 30,
+            "concurrency_timeout": 3600,
+            "serial_cooldown": 0.0
+          }
+        },
+        "stages": [
+          "drop_old",
+          "load",
+          "search_serial",
+          "search_concurrent"
+        ],
+        "load_concurrency": 0,
+        "insert_batch_size": 500
+      },
+      "label": ":)",
+      "dataset_metadata": null
+    }
+  ],
+  "file_fmt": "result_{}_{}_{}.json",
+  "timestamp": 1798416000.0
+}
