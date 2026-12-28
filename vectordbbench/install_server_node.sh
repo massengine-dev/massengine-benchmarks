@@ -181,22 +181,14 @@ if [[ "${ROLE}" != "node" ]]; then
   printf '%s\n' "${MASSENGINE_API_KEY}" | sudo tee /etc/massengine/admin.token >/dev/null
 fi
 
-NODE_GOMEM="${NODE_GOMEM:-}"
-SRV_GOMEM="${SRV_GOMEM:-}"
-GOGC_VAL="${GOGC_VAL:-50}"
-if ! [[ "${GOGC_VAL}" =~ ^[0-9]+$ ]]; then
-  echo "ERROR: GOGC_VAL must be numeric." >&2
+MAX_RAM_BYTES="${MAX_RAM_BYTES:-0}"
+if ! [[ "${MAX_RAM_BYTES}" =~ ^[0-9]+$ ]]; then
+  echo "ERROR: MAX_RAM_BYTES must be a non-negative integer." >&2
   exit 1
 fi
-_reject_ctrl_ws "NODE_GOMEM" "${NODE_GOMEM}"
-_reject_ctrl_ws "SRV_GOMEM" "${SRV_GOMEM}"
-NODE_MEM_LINE=""
-SRV_MEM_LINE=""
-if [[ -n "${NODE_GOMEM}" ]]; then
-  NODE_MEM_LINE="Environment=\"GOMEMLIMIT=${NODE_GOMEM}\""
-fi
-if [[ -n "${SRV_GOMEM}" ]]; then
-  SRV_MEM_LINE="Environment=\"GOMEMLIMIT=${SRV_GOMEM}\""
+NODE_RAM_ARG=""
+if [[ "${MAX_RAM_BYTES}" -gt 0 ]]; then
+  NODE_RAM_ARG=" --max-ram-bytes ${MAX_RAM_BYTES}"
 fi
 
 if [[ "${ROLE}" == "all" || "${ROLE}" == "node" ]]; then
@@ -211,9 +203,8 @@ Wants=network-online.target
 Type=simple
 LimitNOFILE=1048576
 LimitMEMLOCK=infinity
-${NODE_MEM_LINE}
-Environment="GOGC=${GOGC_VAL}"
-ExecStart=${INSTALL_DIR}/massengine-node --addr ${NODE_RPC_ADDR} --root ${DATA_DIR}/node-${NODE_ID} --node ${NODE_ID} --nodes ${NODES} --shards ${SHARDS} --rf ${RF} --dim ${DIM} --max-cores ${MAX_CORES} --auth-file /etc/massengine/node_auth.secret --license-key /etc/massengine/license.key
+MemorySwapMax=0
+ExecStart=${INSTALL_DIR}/massengine-node --addr ${NODE_RPC_ADDR} --root ${DATA_DIR}/node-${NODE_ID} --node ${NODE_ID} --nodes ${NODES} --shards ${SHARDS} --rf ${RF} --dim ${DIM} --max-cores ${MAX_CORES}${NODE_RAM_ARG} --auth-file /etc/massengine/node_auth.secret --license-key /etc/massengine/license.key
 Restart=always
 RestartSec=2
 
@@ -241,8 +232,8 @@ ${DEPS}
 [Service]
 Type=simple
 LimitNOFILE=1048576
-${SRV_MEM_LINE}
-Environment="GOGC=${GOGC_VAL}"
+LimitMEMLOCK=infinity
+MemorySwapMax=0
 ExecStart=${INSTALL_DIR}/massengine-server --listen ${LISTEN_ADDR} --root ${DATA_DIR}/gw --node-addrs ${GATEWAY_ADDRS} --nodes ${NODES} --shards ${SHARDS} --rf ${RF} --dim ${DIM} --route-path ${DATA_DIR}/gw/routes.json --tenant-keys-file ${DATA_DIR}/gw/tenant_keys.json --tenant-state-file ${DATA_DIR}/gw/tenant_state.json --node-auth-file /etc/massengine/node_auth.secret --client-auth-file /etc/massengine/admin.token --license-key /etc/massengine/license.key
 Restart=always
 RestartSec=2
