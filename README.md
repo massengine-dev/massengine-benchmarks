@@ -8,7 +8,6 @@ Reproducible benchmark plugins, automated cluster installers, evaluation runners
 - **ES 9.5.6 & OpenSearch 3.9 FAISS (`Cohere-10M`) 3-Way Report**: [https://massengine.com/benchmarks-es-faiss](https://massengine.com/benchmarks-es-faiss)
 - **Full Cohere-10M & 144.1M AWS EC2 Report**: [https://massengine.com/benchmarks-144m](https://massengine.com/benchmarks-144m)
 - **Multimodal & CLIP Visual Embeddings (`CLIP ViT-B/32` & `Deep-Image-96` 10M)**: [https://massengine.com/benchmarks-multimodal](https://massengine.com/benchmarks-multimodal)
-- **OpenSearch 3.9 (`Lucene 10.5.1`) Selectivity Study**: [https://massengine.com/benchmarks](https://massengine.com/benchmarks)
 
 ---
 
